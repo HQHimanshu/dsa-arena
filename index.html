@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSA Arena - Holi Splash Leaderboard</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons for Playful Gaming Elements -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts: Lilita One (Bouncy Arcade Game Font) & Outfit (Modern Clean Text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            gaming: ['Lilita One', 'cursive'],
+            sans: ['Outfit', 'sans-serif']
+          },
+          colors: {
+            holiBg: '#120a35',       /* Deep festive indigo night background */
+            holiCard: '#1f134d',     /* Cozy purple card background */
+            splashPink: '#FF007A',   /* Vivid Magenta gulal */
+            splashBlue: '#00F0FF',   /* Sky Blue powder */
+            splashYellow: '#FFD700', /* Festive Yellow paint */
+            splashGreen: '#39FF14',  /* Lime Green splash */
+            splashPurple: '#9D00FF', /* Rich Royal Purple */
+            splashOrange: '#FF5722'  /* Fiery Orange paint */
+          },
+          boxShadow: {
+            'game-pink': '0 8px 0px #C3005A, 0 15px 25px rgba(255, 0, 122, 0.4)',
+            'game-cyan': '0 8px 0px #00B1BD, 0 15px 25px rgba(0, 240, 255, 0.4)',
+            'game-purple': '0 8px 0px #6A00B3, 0 15px 25px rgba(157, 0, 255, 0.4)',
+            'game-yellow': '0 8px 0px #B39700, 0 15px 25px rgba(255, 215, 0, 0.4)',
+            'card-thick': '0 10px 0px #09041a'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Funky Scrollbar */
+    ::-webkit-scrollbar {
+      width: 12px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #120a35;
+      border-left: 3px solid #1f134d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(#FF007A, #FFD700, #00F0FF);
+      border-radius: 999px;
+      border: 3px solid #120a35;
+    }
+
+    /* Paint Splash Background Overlay Canvas */
+    #paint-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Tactile 3D Holi Game Button */
+    .leader-btn {
+      background: linear-gradient(135deg, #FF007A 0%, #9D00FF 50%, #00F0FF 100%);
+      background-size: 200% 200%;
+      border: 3px solid #FFFFFF;
+      color: white;
+      border-radius: 999px; /* Rounded pill design */
+      height: 48px;
+      padding: 0 28px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0px #09041a, 0 12px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font-family: 'Lilita One', sans-serif;
+      text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .leader-btn:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0px #09041a, 0 16px 24px rgba(0, 0, 0, 0.4);
+    }
+    .leader-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0px #09041a, 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Secondary 3D button */
+    .leader-btn-secondary {
+      background: linear-gradient(135deg, #FFD700 0%, #FF5722 100%);
+      border: 3px solid #FFFFFF;
+      color: white;
+      border-radius: 999px;
+      height: 48px;
+      padding: 0 28px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0px #09041a;
+      transition: all 0.15s ease;
+      font-family: 'Lilita One', sans-serif;
+      text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+    }
+    .leader-btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0px #09041a;
+    }
+    .leader-btn-secondary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0px #09041a;
+    }
+
+    /* Splash Card dynamic pop effect */
+    .contestant-card {
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 3px solid #2d1e6d;
+    }
+    .contestant-card:hover {
+      transform: scale(1.03) rotate(0.5deg);
+      border-color: #FF007A;
+      box-shadow: 0 12px 0px #09041a, 0 20px 30px rgba(255, 0, 122, 0.15);
+    }
+
+    /* Holi paint splatter drop effects */
+    .paint-splat {
+      mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+      filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.15));
+    }
+  </style>
+</head>
+<body class="bg-holiBg text-white font-sans min-h-screen relative overflow-x-hidden pb-16 selection:bg-splashPink selection:text-white">
+
+  <!-- Interactive canvas for Holi powder splash effects -->
+  <canvas id="paint-canvas"></canvas>
+
+  <!-- Giant absolute paint splashes in background -->
+  <div class="absolute top-[5%] left-[-5%] w-72 h-72 bg-splashPink rounded-full blur-[110px] opacity-25 pointer-events-none"></div>
+  <div class="absolute top-[40%] right-[-10%] w-96 h-96 bg-splashYellow rounded-full blur-[130px] opacity-20 pointer-events-none"></div>
+  <div class="absolute bottom-[10%] left-[10%] w-80 h-80 bg-splashBlue rounded-full blur-[120px] opacity-20 pointer-events-none"></div>
+
+  <header class="border-b-4 border-black bg-holiCard/90 backdrop-blur-md sticky top-0 z-40 transition-all py-3 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Bouncy Brand Logo -->
+      <div class="flex items-center space-x-3 cursor-pointer select-none" onclick="triggerManualSplash(window.innerWidth/2, 100)">
+        <div class="relative">
+          <!-- Multi-colored paint blot outline -->
+          <div class="absolute -inset-1.5 bg-gradient-to-tr from-splashPink via-splashYellow to-splashBlue rounded-2xl blur opacity-90 animate-pulse"></div>
+          <div class="relative bg-black p-3 rounded-xl border-2 border-white">
+            <i class="fa-solid fa-palette text-transparent bg-clip-text bg-gradient-to-r from-splashPink via-splashYellow to-splashBlue text-3xl animate-spin" style="animation-duration: 8s"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-4xl font-gaming tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-splashPink via-splashYellow to-splashBlue drop-shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
+            HOLI ARENA
+          </h1>
+          <p class="text-xs uppercase font-extrabold tracking-[0.2em] text-splashGreen font-gaming text-shadow">COLORFUL DSA LEADERS</p>
+        </div>
+      </div>
+
+      <!-- Live Sync / Status & Control buttons -->
+      <div class="flex items-center space-x-4">
+        <!-- Funky splash button -->
+        <button onclick="triggerExplosionShower();" class="leader-btn text-xs px-4 h-9">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Splash Paint
+        </button>
+
+        <button onclick="toggleAdminPanel()" class="leader-btn-secondary text-xs px-4 h-9">
+          <i class="fa-solid fa-unlock-keyhole mr-1"></i> Admin Log
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 relative z-10">
+    
+    <!-- Big Splash Hero Panel -->
+    <div class="relative mb-12 rounded-3xl overflow-hidden border-4 border-black bg-holiCard shadow-card-thick p-6 md:p-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+      
+      <!-- Paint splatter graphics inside background -->
+      <div class="absolute -right-20 -top-20 w-80 h-80 opacity-20 pointer-events-none">
+        <svg viewBox="0 0 100 100" fill="#FFD700" class="w-full h-full">
+          <path d="M50 15 C40 10, 30 20, 25 35 C20 50, 10 55, 20 70 C30 85, 45 75, 55 85 C65 95, 80 85, 85 70 C90 55, 80 40, 75 25 C70 10, 60 20, 50 15 Z" />
+        </svg>
+      </div>
+      <div class="absolute -left-20 -bottom-20 w-80 h-80 opacity-15 pointer-events-none">
+        <svg viewBox="0 0 100 100" fill="#FF007A" class="w-full h-full">
+          <path d="M50 15 C35 5, 20 15, 15 35 C10 55, 5 70, 25 75 C45 80, 55 95, 70 85 C85 75, 95 60, 85 40 C75 20, 65 25, 50 15 Z" />
+        </svg>
+      </div>
+
+      <div class="max-w-xl text-center lg:text-left relative z-10">
+        <span class="bg-gradient-to-r from-splashPink to-splashOrange text-white text-xs font-gaming px-4 py-2 rounded-full border-2 border-white uppercase tracking-widest inline-block mb-4 shadow-md rotate-[-2deg]">
+          Contest Live Color Shower!
+        </span>
+        <h2 class="text-4xl md:text-6xl font-gaming text-white leading-none mb-4 drop-shadow-[3px_3px_0px_rgba(0,0,0,1)]">
+          THE GULAL CHAMPIONS
+        </h2>
+        <p class="text-gray-300 text-sm md:text-base font-medium leading-relaxed">
+          The code compiler is splattering with bright success cases! Add your WhatsApp group members, adjust scores, and see the podium automatically color splash.
+        </p>
+      </div>
+
+      <!-- Big Game Style Score Counter Cards -->
+      <div class="grid grid-cols-2 gap-4 w-full lg:w-auto min-w-[320px] relative z-10">
+        <div class="bg-black/40 border-4 border-splashBlue p-5 rounded-2xl text-center shadow-game-cyan">
+          <div class="text-sm font-gaming text-splashBlue uppercase tracking-widest mb-1 drop-shadow-[1px_1px_0px_rgba(0,0,0,0.8)]">Active Coders</div>
+          <div id="stats-total-players" class="text-5xl font-gaming text-white">0</div>
+        </div>
+        <div class="bg-black/40 border-4 border-splashPink p-5 rounded-2xl text-center shadow-game-pink">
+          <div class="text-sm font-gaming text-splashPink uppercase tracking-widest mb-1 drop-shadow-[1px_1px_0px_rgba(0,0,0,0.8)]">Total Solved</div>
+          <div id="stats-total-solved" class="text-5xl font-gaming text-white">0</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Feedback notification banner (Toast) -->
+    <div id="custom-toast" class="hidden fixed bottom-6 right-6 z-50 transform translate-y-10 opacity-0 transition-all duration-300">
+      <div class="bg-holiCard border-4 border-black text-white px-6 py-4 rounded-2xl shadow-card-thick flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-splashGreen border-2 border-black flex items-center justify-center">
+          <i id="toast-icon" class="fa-solid fa-wand-magic-sparkles text-black text-xl animate-spin"></i>
+        </div>
+        <div>
+          <h4 id="toast-title" class="font-gaming text-base tracking-wide text-splashYellow">SYSTEM ALERT</h4>
+          <p id="toast-message" class="text-sm text-gray-300">Updated contestants list!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIXED SCROLLABLE MODAL LAYOUT -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-holiCard border-4 border-black max-w-lg w-full max-h-[90vh] flex flex-col rounded-3xl overflow-hidden shadow-card-thick relative animate-bounce-short">
+        
+        <!-- Modal Header - Static / Non-Scrolling pin to top -->
+        <div class="bg-gradient-to-r from-splashPink via-splashPurple to-splashBlue p-4 flex justify-between items-center border-b-4 border-black shrink-0 z-10">
+          <h3 class="font-gaming text-2xl tracking-wider text-white drop-shadow-[2px_2px_0px_rgba(0,0,0,0.8)] flex items-center gap-2">
+            <i class="fa-solid fa-user-gear"></i> ORGANIZER DESK
+          </h3>
+          <button onclick="toggleAdminPanel()" class="bg-white text-black hover:bg-splashPink hover:text-white rounded-full w-10 h-10 flex items-center justify-center border-2 border-black font-bold transition shrink-0 shadow-md">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+
+        <!-- Scrollable Inner Container to protect viewport boundary on smaller screens -->
+        <div class="overflow-y-auto flex-1">
+          <!-- Auth lock screen inside modal -->
+          <div id="admin-auth" class="p-6">
+            <p class="text-gray-300 text-sm mb-4 font-semibold">
+              Unlock contestant roster writing, point deletion, and direct score modifications.
+            </p>
+            <div class="mb-4">
+              <label class="block text-xs font-gaming text-splashYellow tracking-widest mb-1.5 uppercase">Arena Access Password</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                  <i class="fa-solid fa-key text-splashPink"></i>
+                </span>
+                <input type="password" id="admin-password-input" placeholder="••••••••" class="w-full pl-9 pr-4 py-2.5 bg-black/50 border-2 border-black rounded-xl text-white font-gaming tracking-widest focus:outline-none focus:border-splashPink transition">
+              </div>
+              <p class="text-xs text-gray-400 mt-2.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-info text-splashBlue"></i>
+                <span>Hint: Password is shared in our WhatsApp Group description!</span>
+              </p>
+            </div>
+            <button onclick="authenticateAdmin()" class="leader-btn w-full mt-2">
+              Unlock Admin Console
+            </button>
+          </div>
+
+          <!-- Admin Control Form -->
+          <div id="admin-console" class="p-6 hidden">
+            <div class="flex items-center justify-between border-b-2 border-black/40 pb-3 mb-4">
+              <div class="text-splashGreen font-gaming text-sm tracking-wide">CONSOLE ACCESS: ACTIVE</div>
+              <button onclick="logoutAdmin()" class="text-xs text-splashPink font-gaming hover:underline">LOGOUT</button>
+            </div>
+
+            <form id="contestant-form" onsubmit="saveContestant(event)" class="space-y-4">
+              <input type="hidden" id="edit-id">
+              
+              <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                  <label class="block text-xs font-gaming text-gray-300 tracking-wider mb-1 uppercase">Coder Full Name</label>
+                  <input type="text" id="form-name" required placeholder="e.g. Aman Agrawal" class="w-full bg-black/50 border-2 border-black rounded-xl px-3 py-2 text-white font-semibold focus:outline-none focus:border-splashPink transition">
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-xs font-gaming text-gray-300 tracking-wider mb-1 uppercase">HackerRank ID</label>
+                  <input type="text" id="form-username" required placeholder="e.g. aman_dsa" class="w-full bg-black/50 border-2 border-black rounded-xl px-3 py-2 text-white font-semibold focus:outline-none focus:border-splashPink transition">
+                </div>
+                <div>
+                  <label class="block text-xs font-gaming text-gray-300 tracking-wider mb-1 uppercase">Contest Points</label>
+                  <input type="number" id="form-score" required placeholder="900" class="w-full bg-black/50 border-2 border-black rounded-xl px-3 py-2 text-white font-semibold focus:outline-none focus:border-splashPink transition">
+                </div>
+                <div>
+                  <label class="block text-xs font-gaming text-gray-300 tracking-wider mb-1 uppercase">Solved Count</label>
+                  <input type="number" id="form-solved" required placeholder="12" class="w-full bg-black/50 border-2 border-black rounded-xl px-3 py-2 text-white font-semibold focus:outline-none focus:border-splashPink transition">
+                </div>
+              </div>
+
+              <div class="flex space-x-3 pt-2">
+                <button type="submit" id="submit-btn" class="leader-btn flex-1">
+                  Save Contestant
+                </button>
+                <button type="button" onclick="clearContestantForm()" class="bg-black/50 hover:bg-black text-gray-300 font-gaming px-4 rounded-xl border-2 border-black transition text-sm">
+                  Clear
+                </button>
+              </div>
+            </form>
+
+            <!-- Quick management list in editor -->
+            <div class="border-t-2 border-black/40 my-6 pt-4">
+              <h4 class="font-gaming text-sm text-splashYellow mb-3 uppercase tracking-wider">Candidate Registry</h4>
+              <div id="admin-contestant-list" class="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+                <!-- Render current contestants with quick delete and edit -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Filter Sidebar -->
+      <div class="lg:col-span-1 space-y-6">
+        <div class="bg-holiCard border-4 border-black rounded-3xl p-6 shadow-card-thick relative overflow-hidden">
+          
+          <!-- Splash details inside box -->
+          <div class="absolute top-0 right-0 w-16 h-16 bg-splashBlue/25 rounded-full blur-xl pointer-events-none"></div>
+          
+          <h3 class="font-gaming text-2xl tracking-wider mb-4 flex items-center text-splashYellow drop-shadow-[1px_1px_0px_rgba(0,0,0,1)]">
+            <i class="fa-solid fa-wand-magic text-splashPink mr-2"></i> COLOR CONTROL
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Search bar -->
+            <div>
+              <label class="block text-xs font-gaming text-gray-300 uppercase tracking-widest mb-1.5">Search Handle</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                  <i class="fa-solid fa-paintbrush text-splashPink"></i>
+                </span>
+                <input type="text" id="search-input" onkeyup="filterLeaderboard()" placeholder="Find coders..." class="w-full bg-black/40 border-2 border-black rounded-xl pl-9 pr-4 py-2.5 text-white font-semibold placeholder-gray-500 focus:outline-none focus:border-splashPink transition text-sm shadow-inner">
+              </div>
+            </div>
+
+            <!-- Sort Mechanism -->
+            <div>
+              <label class="block text-xs font-gaming text-gray-300 uppercase tracking-widest mb-1.5">Organize Rank</label>
+              <select id="sort-select" onchange="sortLeaderboard()" class="w-full bg-black/40 border-2 border-black rounded-xl px-3 py-2.5 text-white font-semibold focus:outline-none focus:border-splashYellow transition text-sm">
+                <option value="score">Highest Score (Splash Power)</option>
+                <option value="problems">Most Problems Solved</option>
+                <option value="name">Alphabetical (A-Z)</option>
+              </select>
+            </div>
+
+            <!-- Quick Share -->
+            <button onclick="copyShareLink()" class="w-full leader-btn h-11 text-xs">
+              <i class="fa-solid fa-share-nodes"></i> Copy Group Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Game rules widget -->
+        <div class="bg-black/40 border-4 border-black rounded-3xl p-6 text-xs text-gray-400 space-y-3">
+          <h4 class="font-gaming font-bold text-white tracking-widest uppercase text-sm mb-1 flex items-center">
+            <i class="fa-solid fa-circle-question text-splashOrange mr-2"></i> HOLI ARENA LAWS
+          </h4>
+          <p><span class="text-splashPink font-bold font-gaming">GULAL TIE:</span> When contestant points match up, total solved counts break the tie-breaker.</p>
+          <p><span class="text-splashBlue font-bold font-gaming">PERSIST:</span> All results are saved instantly in your local web browser memory.</p>
+          <p><span class="text-splashYellow font-bold font-gaming">REFRESH:</span> Changes made through administrative control persist across browser refreshes.</p>
+        </div>
+      </div>
+
+      <!-- Main Leaderboard Roster (Right Column) -->
+      <div class="lg:col-span-3 space-y-4">
+        
+        <!-- Header row of Table -->
+        <div class="hidden md:flex items-center justify-between px-6 py-3 bg-black/30 border-2 border-black/40 rounded-2xl font-gaming text-sm tracking-wider text-gray-400 uppercase">
+          <div class="flex items-center space-x-6 w-1/2">
+            <div class="w-12 text-center text-splashYellow">RANK</div>
+            <div>CODER HANDLE</div>
+          </div>
+          <div class="flex items-center justify-between w-1/2">
+            <div class="w-1/3 text-center text-splashGreen">SOLVED</div>
+            <div class="w-1/3 text-center text-splashPink">SCORE POINTS</div>
+            <div class="w-1/3 text-right">HACKERRANK</div>
+          </div>
+        </div>
+
+        <!-- Leaderboard Rows Container -->
+        <div id="leaderboard-container" class="space-y-4">
+          <!-- Dynamically populated roster list -->
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Browser Synthesized Web-Audio Engine for Retro Game Sounds
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playRetroSound(freq, duration, type = 'sine') {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.value = freq;
+        osc.type = type;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Fallback silently if browser blocks automated play
+      }
+    }
+
+    // Default Contestant Seed Dataset (Joyful colors/names)
+    const initialSeedData = [
+      { id: "1", name: "Aman Agrawal", username: "aman_coder", score: 980, solved: 15 },
+      { id: "2", name: "Priyanshu Sharma", username: "priyanshu_sh", score: 870, solved: 13 },
+      { id: "3", name: "Sneha Reddy", username: "sne_dsa", score: 790, solved: 12 },
+      { id: "4", name: "Rohan Das", username: "rohan_codes", score: 650, solved: 10 },
+      { id: "5", name: "Divya Kapoor", username: "divya_kp", score: 510, solved: 8 }
+    ];
+
+    // UPDATED SECRET PASSCODE
+    const ADMIN_PASSCODE = "DSA_CHAMP_2026";
+    let contestants = [];
+    let isAdmin = false;
+
+    // Load or initialize contestant roster on window startup
+    window.onload = function() {
+      const saved = localStorage.getItem('holi_dsa_arena_contestants');
+      if (saved) {
+        contestants = JSON.parse(saved);
+      } else {
+        contestants = [...initialSeedData];
+        saveToLocalStorage();
+      }
+      renderLeaderboard();
+      updateSummaryStats();
+      triggerExplosionShower(); // Dynamic start splash
+    };
+
+    function saveToLocalStorage() {
+      localStorage.setItem('holi_dsa_arena_contestants', JSON.stringify(contestants));
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboard-container');
+      const searchVal = document.getElementById('search-input').value.toLowerCase();
+      const sortBy = document.getElementById('sort-select').value;
+
+      // Filter based on search query
+      let filtered = contestants.filter(c => 
+        c.name.toLowerCase().includes(searchVal) || 
+        c.username.toLowerCase().includes(searchVal)
+      );
+
+      // Sort priorities
+      filtered.sort((a, b) => {
+        if (sortBy === 'score') {
+          if (b.score !== a.score) return b.score - a.score;
+          return b.solved - a.solved; // tie breaker
+        } else if (sortBy === 'problems') {
+          if (b.solved !== a.solved) return b.solved - a.solved;
+          return b.score - a.score; // tie-breaker
+        } else if (sortBy === 'name') {
+          return a.name.localeCompare(b.name);
+        }
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-12 text-center bg-holiCard border-4 border-black rounded-3xl">
+            <i class="fa-solid fa-bucket text-5xl text-splashPink mb-4 animate-bounce"></i>
+            <p class="font-gaming tracking-widest text-white text-lg">ALL DRY! NO CODER FOUND</p>
+            <p class="text-xs text-gray-400 mt-1">Try another WhatsApp handle or name query.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach((player, index) => {
+        const rank = index + 1;
+        let medalBadge = '';
+        let rowClass = 'bg-holiCard';
+        let rankBorder = 'border-l-8 border-transparent';
+        
+        // Setup specialized beautiful Holi podium splats
+        if (rank === 1) {
+          medalBadge = '<span class="bg-splashYellow text-black text-xs font-gaming px-3 py-1 rounded-full border-2 border-black flex items-center gap-1 shadow-sm rotate-[-2deg]"><i class="fa-solid fa-crown"></i> GULAL KING</span>';
+          rowClass = 'bg-gradient-to-r from-splashYellow/20 via-holiCard to-holiCard';
+          rankBorder = 'border-l-8 border-splashYellow';
+        } else if (rank === 2) {
+          medalBadge = '<span class="bg-splashBlue text-black text-xs font-gaming px-3 py-1 rounded-full border-2 border-black flex items-center gap-1 shadow-sm rotate-[1deg]"><i class="fa-solid fa-star"></i> SPLASH GURU</span>';
+          rowClass = 'bg-gradient-to-r from-splashBlue/20 via-holiCard to-holiCard';
+          rankBorder = 'border-l-8 border-splashBlue';
+        } else if (rank === 3) {
+          medalBadge = '<span class="bg-splashPink text-white text-xs font-gaming px-3 py-1 rounded-full border-2 border-black flex items-center gap-1 shadow-sm rotate-[-1deg]"><i class="fa-solid fa-award"></i> SPEEDY SPLASH</span>';
+          rowClass = 'bg-gradient-to-r from-splashPink/20 via-holiCard to-holiCard';
+          rankBorder = 'border-l-8 border-splashPink';
+        }
+
+        html += `
+          <div class="contestant-card p-5 rounded-3xl shadow-card-thick ${rowClass} ${rankBorder} flex flex-col md:flex-row items-center justify-between gap-4">
+            
+            <!-- Left Side Meta (Rank, Painted monogram, handle name) -->
+            <div class="flex items-center space-x-4 w-full md:w-1/2">
+              <div class="w-12 h-12 shrink-0 font-gaming text-xl flex items-center justify-center rounded-full bg-black border-2 border-white text-splashYellow shadow-inner rotate-[-3deg]">
+                #${rank}
+              </div>
+              
+              <!-- Splashy circular monogram -->
+              <div class="relative">
+                <div class="w-12 h-12 rounded-2xl bg-black border-2 border-splashPink flex items-center justify-center text-splashBlue font-gaming text-2xl uppercase">
+                  ${player.name.charAt(0)}
+                </div>
+                <!-- Dynamic active status dot -->
+                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-splashGreen rounded-full border-2 border-black"></div>
+              </div>
+
+              <!-- Names -->
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="font-gaming text-xl tracking-wide hover:text-splashYellow transition">
+                    ${player.name}
+                  </h4>
+                  ${medalBadge}
+                </div>
+                <p class="text-xs text-gray-400 font-mono">@${player.username}</p>
+              </div>
+            </div>
+
+            <!-- Right Side Stats (Scores, Solved, and outbound Link) -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 w-full md:w-1/2 mt-2 md:mt-0">
+              
+              <!-- Problems Solved -->
+              <div class="flex items-center space-x-2 w-full sm:w-1/3 justify-start sm:justify-center">
+                <i class="fa-solid fa-terminal text-splashGreen text-xl"></i>
+                <div>
+                  <div class="text-[10px] uppercase font-bold tracking-widest text-gray-500 leading-none">SOLVED</div>
+                  <div class="text-lg font-gaming text-white">${player.solved}</div>
+                </div>
+              </div>
+
+              <!-- Points score -->
+              <div class="flex items-center space-x-2 w-full sm:w-1/3 justify-start sm:justify-center">
+                <i class="fa-solid fa-droplet text-splashPink text-xl animate-pulse"></i>
+                <div>
+                  <div class="text-[10px] uppercase font-bold tracking-widest text-gray-500 leading-none">SCORE</div>
+                  <div class="text-lg font-gaming text-splashCyan">${player.score}</div>
+                </div>
+              </div>
+
+              <!-- HackerRank Outbound Profile -->
+              <div class="w-full sm:w-1/3 flex justify-start sm:justify-end">
+                <a href="https://hackerrank.com/${player.username}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-black hover:bg-splashPink border-2 border-black hover:text-white text-gray-300 text-xs font-gaming tracking-wide transition-all flex items-center justify-center space-x-1 w-full sm:w-auto" onclick="playRetroSound(800, 0.08, 'sawtooth')">
+                  <span>HACK PROFILE</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                </a>
+              </div>
+
+            </div>
+
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Update dynamic top analytics labels
+    function updateSummaryStats() {
+      const totalPlayers = contestants.length;
+      const totalSolved = contestants.reduce((acc, current) => acc + parseInt(current.solved || 0), 0);
+
+      document.getElementById('stats-total-players').innerText = totalPlayers;
+      document.getElementById('stats-total-solved').innerText = totalSolved;
+    }
+
+    // Trigger Admin Access Auth
+    window.authenticateAdmin = function() {
+      const pswd = document.getElementById('admin-password-input').value;
+      if (pswd === ADMIN_PASSCODE) {
+        isAdmin = true;
+        document.getElementById('admin-auth').classList.add('hidden');
+        document.getElementById('admin-console').classList.remove('hidden');
+        playRetroSound(600, 0.25, 'triangle');
+        showToast("Logged In", "Authorized as Local Organizer.", "fa-unlock-keyhole");
+        renderAdminPanelList();
+      } else {
+        playRetroSound(150, 0.4, 'sawtooth');
+        showToast("Access Denied", "Incorrect Security Key entered.", "fa-triangle-exclamation");
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdmin = false;
+      document.getElementById('admin-auth').classList.remove('hidden');
+      document.getElementById('admin-console').classList.add('hidden');
+      document.getElementById('admin-password-input').value = '';
+      clearContestantForm();
+      playRetroSound(300, 0.15);
+      showToast("Logged Out", "Organizer Desk secured.", "fa-lock");
+    };
+
+    // Render Quick View list inside operator control center
+    function renderAdminPanelList() {
+      const listContainer = document.getElementById('admin-contestant-list');
+      if (contestants.length === 0) {
+        listContainer.innerHTML = '<p class="text-xs text-gray-500 italic">No contestants stored yet.</p>';
+        return;
+      }
+
+      let html = '';
+      contestants.forEach(player => {
+        html += `
+          <div class="flex items-center justify-between p-2.5 bg-black/40 border-2 border-black rounded-xl">
+            <div class="truncate max-w-[180px]">
+              <span class="text-sm font-semibold font-gaming block text-white">${player.name}</span>
+              <p class="text-[10px] text-gray-500 font-mono">@${player.username}</p>
+            </div>
+            <div class="flex items-center space-x-1 shrink-0">
+              <span class="text-xs font-gaming bg-holiCard px-2 py-1 text-splashCyan rounded border border-splashCyan/20">${player.score} PTS</span>
+              <button onclick="editContestant('${player.id}')" class="text-blue-400 hover:text-blue-300 p-2 hover:bg-blue-500/10 rounded transition-all">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button onclick="deleteContestant('${player.id}')" class="text-splashPink hover:text-red-400 p-2 hover:bg-splashPink/10 rounded transition-all">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      listContainer.innerHTML = html;
+    }
+
+    // Save or update contestant to Local Storage
+    window.saveContestant = function(event) {
+      event.preventDefault();
+      if (!isAdmin) {
+        showToast("Access Refused", "Unlock Organizer Console first.", "fa-triangle-exclamation");
+        return;
+      }
+
+      const id = document.getElementById('edit-id').value;
+      const name = document.getElementById('form-name').value;
+      const username = document.getElementById('form-username').value;
+      const score = parseInt(document.getElementById('form-score').value) || 0;
+      const solved = parseInt(document.getElementById('form-solved').value) || 0;
+
+      if (id) {
+        // Edit Contestant
+        const index = contestants.findIndex(c => c.id === id);
+        if (index !== -1) {
+          contestants[index] = { id, name, username, score, solved };
+          showToast("Contestant Saved", `${name} has been updated in roster database.`, "fa-user-pen");
+        }
+      } else {
+        // Create new Contestant
+        const newId = Date.now().toString();
+        contestants.push({ id: newId, name, username, score, solved });
+        showToast("Contestant Added", `${name} joined the active tournament!`, "fa-user-plus");
+      }
+
+      saveToLocalStorage();
+      renderLeaderboard();
+      updateSummaryStats();
+      renderAdminPanelList();
+      clearContestantForm();
+      playRetroSound(520, 0.2, 'square');
+      triggerExplosionShower(); // Fireworks celebration!
+    };
+
+    // Load contestant metadata into form for update
+    window.editContestant = function(id) {
+      const player = contestants.find(c => c.id === id);
+      if (!player) return;
+
+      document.getElementById('edit-id').value = player.id;
+      document.getElementById('form-name').value = player.name;
+      document.getElementById('form-username').value = player.username;
+      document.getElementById('form-score').value = player.score;
+      document.getElementById('form-solved').value = player.solved;
+
+      document.getElementById('submit-btn').innerText = "Update Contestant";
+      document.getElementById('form-name').focus();
+      playRetroSound(620, 0.12, 'sawtooth');
+    };
+
+    // Delete contestant
+    window.deleteContestant = function(id) {
+      const player = contestants.find(c => c.id === id);
+      if (!player) return;
+
+      contestants = contestants.filter(c => c.id !== id);
+      saveToLocalStorage();
+      renderLeaderboard();
+      updateSummaryStats();
+      renderAdminPanelList();
+      
+      if (document.getElementById('edit-id').value === id) {
+        clearContestantForm();
+      }
+      playRetroSound(220, 0.35, 'sawtooth');
+      showToast("Player Removed", `${player.name} removed from registry list.`, "fa-user-minus");
+    };
+
+    // Form inputs cleanup
+    window.clearContestantForm = function() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('form-name').value = '';
+      document.getElementById('form-username').value = '';
+      document.getElementById('form-score').value = '';
+      document.getElementById('form-solved').value = '';
+      document.getElementById('submit-btn').innerText = "Save Contestant";
+    };
+
+    // Clipboard share action
+    window.copyShareLink = function() {
+      const dummy = document.createElement('input'),
+      text = window.location.href;
+      document.body.appendChild(dummy);
+      dummy.value = text;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+      
+      playRetroSound(660, 0.15, 'sine');
+      showToast("Link Copied", "Share page directly to WhatsApp groups!", "fa-circle-check");
+    };
+
+    // Interface handlers
+    window.filterLeaderboard = function() {
+      renderLeaderboard();
+    };
+
+    window.sortLeaderboard = function() {
+      renderLeaderboard();
+    };
+
+    // Render interactive toaster popups
+    function showToast(title, message, iconClass) {
+      const toast = document.getElementById('custom-toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastTitle = document.getElementById('toast-title');
+      const toastMessage = document.getElementById('toast-message');
+
+      toastIcon.className = `fa-solid ${iconClass || 'fa-circle-check'} text-black text-xl`;
+      toastTitle.innerText = title.toUpperCase();
+      toastMessage.innerText = message;
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-10', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-10', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 300);
+      }, 4000);
+    }
+
+    // Toggle Admin Panel container overlay
+    window.toggleAdminPanel = function() {
+      const modal = document.getElementById('admin-modal');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        playRetroSound(440, 0.1, 'triangle');
+      } else {
+        modal.classList.add('hidden');
+        playRetroSound(330, 0.1, 'triangle');
+      }
+    };
+  </script>
+
+  <script>
+    // Holi Paint Powder Splatter Particle Engine
+    const canvas = document.getElementById('paint-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const splashColors = ['#FF007A', '#00F0FF', '#FFD700', '#39FF14', '#9D00FF', '#FF5722', '#E040FB'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class SplashParticle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 12 + 6; // Plump juicy paint spots
+        this.speedX = (Math.random() - 0.5) * 18;
+        this.speedY = (Math.random() - 0.5) * 18 - 4; // Slanted paint burst
+        this.color = splashColors[Math.floor(Math.random() * splashColors.length)];
+        this.alpha = 1;
+        this.decay = Math.random() * 0.015 + 0.012;
+        this.gravity = 0.35; // Paint falls down slowly
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.speedY += this.gravity;
+        this.alpha -= this.decay;
+        if (this.size > 0.4) this.size -= 0.12;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        // Dynamic squashed splat shape rather than uniform circles
+        ctx.ellipse(this.x, this.y, this.size, this.size * 0.75, Math.PI / 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Build automated paint shower loop
+    function createExplosion(x, y, count = 30) {
+      for (let i = 0; i < count; i++) {
+        particles.push(new SplashParticle(x, y));
+      }
+    }
+
+    // Trigger on document pointer click/tap
+    window.addEventListener('mousedown', (e) => {
+      // Exclude clicks on dialog overlays or buttons to avoid UI interference
+      if(e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'A') {
+        createExplosion(e.clientX, e.clientY, 25);
+        playRetroSound(400 + Math.random() * 300, 0.1, 'sine');
+      }
+    });
+
+    // Touch support for mobile splatting
+    window.addEventListener('touchstart', (e) => {
+      if(e.touches[0] && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'A') {
+        createExplosion(e.touches[0].clientX, e.touches[0].clientY, 20);
+        playRetroSound(500, 0.08, 'sine');
+      }
+    });
+
+    // Explicit manual splash helper for header trigger click
+    window.triggerManualSplash = function(x, y) {
+      createExplosion(x, y, 40);
+      playRetroSound(880, 0.15, 'triangle');
+    };
+
+    // Generate grand shower of paint explosions from top to bottom
+    window.triggerExplosionShower = function() {
+      const screenW = window.innerWidth;
+      const screenH = window.innerHeight;
+      playRetroSound(700, 0.25, 'triangle');
+      // Create bursts along the top half
+      for(let i=0; i < 5; i++) {
+        setTimeout(() => {
+          createExplosion(Math.random() * screenW, Math.random() * (screenH * 0.5), 35);
+        }, i * 150);
+      }
+    };
+
+    // Animation Loop
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].alpha <= 0) {
+          particles.splice(i, 1);
+          i--;
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+  </script>
+</body>
+</html>
